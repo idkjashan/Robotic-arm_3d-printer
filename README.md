@@ -234,4 +234,4 @@ This project has been a hands-on study in:
 **[Jashan]**
 ---
 
-*This project is actively in development. Feedback, collaboration, and questions are welcome.*
+*This project is actively in development and is currently on hold due to summer vacations. Feedback, collaboration, and questions are welcome.*
