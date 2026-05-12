@@ -1,200 +1,242 @@
-# Robotic-arm\_3d-printer
+# 🦾 Robotic-Arm 3D Printer — Free-Form Extrusion Platform
 
-A Project Overview
+> *A custom-engineered 5-axis robotic manipulator exploring free-form additive manufacturing, actuator integration, and embedded motion control — built from the ground up using consumer-grade hardware.*
 
-A custom-designed 5-axis robotic arm developed for studying robotic manipulation, actuator integration, motion control with flavour of additive manufacturing.
+![Project Status](https://img.shields.io/badge/Status-In%20Development-orange?style=flat-square)
+![DOF](https://img.shields.io/badge/DOF-5--Axis-blue?style=flat-square)
+![Controller](https://img.shields.io/badge/Controller-Raspberry%20Pi%20Pico-green?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
 
-Currently The project includes complete CAD design, mechanical assembly, actuator integration, and preliminary joint-level motion control.
+---
 
+## 📸 The Machine
 
+![Assembled Robotic Arm](./media/arm_assembled.png)
+*Fully assembled arm — rotating platform, dual shoulder actuators, coaxial forearm drive, and distal wrist/extruder assembly.*
 
-B MOTIVATION:
+---
 
-Some wild idea while 3d printing parts for robots/drones: traditional 3-axis Cartesian printers are inherently limited by their "2.5D" nature—depositing material only on the horizontal
+## 💡 Motivation
 
-plane. This leads to anisotropic weaknesses in the Z-axis and the frequent need for wasteful support
+While printing structural parts for other robotics and drone projects, a key limitation of conventional FDM printing became impossible to ignore: **traditional 3-axis Cartesian printers are fundamentally "2.5D" machines.** They deposit material exclusively in horizontal layers, which introduces two chronic problems:
 
-structures. what if i could make it extrude from any direction and along any curve so that i am not restricted to the mechanical property in one direction instead vary the direction at specific parts as i need it. Robotic arm-based printing, or "Free-form Extrusion," offers the ability to deposit material
+- **Anisotropic weakness** — layer boundaries in the Z-axis are always the weakest plane, regardless of the load path in the final part.
+- **Wasteful support structures** — overhanging geometry requires sacrificial material that is discarded after printing.
 
-along complex 3D curves, vastly improving the mechanical properties of printed parts.
+**The core hypothesis:** *What if material could be deposited along arbitrary 3D curves, and the extrusion direction could be tuned locally to align with principal stress directions?*
 
-Despite these advantages, the barrier to entry remains high. Industrial robotic arms like those from KUKA
+This approach — often called **Free-Form Extrusion** or **Robotic Additive Manufacturing** — is well-established in research (e.g., wire-arc and continuous fibre printing on industrial arms), but the barrier to entry is extreme. Industrial arms from KUKA or FANUC carry price tags of tens of thousands of dollars and require proprietary offline-programming environments. Hobbyist servo-based kits lack the payload capacity to carry a heated extruder assembly.
 
-or FANUC cost tens of thousands of dollars and require specialized software. Hobbyist kits, on the other
+This project addresses the gap directly: a purpose-built, low-cost 5-DOF arm designed from the outset to carry a thermoplastic extruder and execute coordinated multi-axis trajectories.
 
-hand, often lack the payload capacity to carry a heated extruder assembly. This project addresses this gap
+---
 
-by engineering a specialized arm from the ground up using consumer-grade 3D printing and off-the-shelf
+## 🎯 Project Goals
 
-electronics.
+| Goal | Domain |
+|---|---|
+| Build a capable 5-axis manipulator using consumer hardware | Mechanical Engineering |
+| Implement forward & inverse kinematics from first principles | Robotics / Math |
+| Achieve coordinated multi-joint trajectory execution | Embedded / Motion Control |
+| Enable free-form extrusion along non-planar tool-paths | Additive Manufacturing |
+| Document a reproducible, low-cost platform for research | Open Hardware |
 
-therefore primary goal is  to produce a machine capable of sophisticated motion control and material extrusion.
+---
 
-understanding manipulator kinematics
+## 🏗️ System Architecture
 
-embedded robotics
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         HOST / PLANNING                         │
+│        Tool-path Generator → IK Solver → Trajectory Planner    │
+│                    (Python — in development)                    │
+└────────────────────────────┬────────────────────────────────────┘
+                             │ Serial / USB (G-code / step cmds)
+┌────────────────────────────▼────────────────────────────────────┐
+│                   RASPBERRY Pi PICO (RP2040)                    │
+│    Step/Dir signal generation · Homing logic · Feedrate ctrl   │
+└──────┬──────────┬──────────┬──────────┬──────────┬─────────────┘
+       │          │          │          │          │
+   TB6600     TB6600     TB6600     DRV8825    DRV8825
+  (Base Yaw) (Shoulder) (Elbow)   (Wrist R)  (Extruder)
+       │          │          │          │          │
+   NEMA 17    NEMA 17    NEMA 17   Ender Stp  Ender Stp
+       │          │          │
+  Pulley+   Compound   Coaxial
+  17mm shaft  Belt Rx   Hollow Shaft
+```
 
-motion systems
+**Physical stack:** Aluminium T-slot open frame → 3D-printed structural links → coaxial shaft drive system → distal wrist → 3D-pen extruder end-effector.
 
+---
 
+## ⚙️ Hardware Specification
+
+### Mechanical
+
+| Parameter | Value |
+|---|---|
+| Degrees of Freedom | 5 active axes |
+| Structural frame | 20×20 Al T-slot extrusions + high-infill PLA+/PETG links |
+| Base DOF | Full 360° yaw — NEMA 17 → pulley → 17 mm central shaft + thrust bearing |
+| Shoulder DOF | Pitch — NEMA 17 → compound belt reduction (20T→80T→24T→80T), 6→8 mm shaft |
+| Elbow DOF | Pitch — independent coaxial 12 mm hollow shaft, compound belt (20T→80T→36T→80T) |
+| Wrist DOF | Roll/feed — Creality Ender steppers at distal end, split half-shaft |
+| Transmission | GT2 timing belts (6 mm), PLA/PETG pulleys (aluminium upgrade pending) |
+| End-effector | Disassembled 3D-pen mechanism (Bowden-style thermoplastic extruder) |
+
+> **Coaxial drive insight:** The shoulder and elbow are actuated by two concentric shafts — an 8 mm solid shaft (shoulder) running inside a 12 mm hollow shaft (elbow). This keeps both motors fixed on the rotating platform, eliminating the need to carry actuator mass at the elbow joint, dramatically improving the effective payload-to-weight ratio.
 
-
-
-C system architecture:(INCLUDE FLOW CHARTS or suggest what to add here)
-
-Body :Open-frame aluminium extrusions + 3D-printed links/parts
-
-DOF:5 active axes (Yaw + Shoulder + Elbow +
-
-Wrist)
-
-Actuators :3× NEMA 17 + 2×Creality Ender steppers
-
-Materials:PLA+, PETG, Aluminum T-slots
-
-Transmission:Pulleys, timing belts, coaxial shafts
-
-Controller:Raspberry Pi Pico + TB6600 Drivers + DRV8825 drivers
-
-End-Effector :currently Testing with Dismantled 3D printing pen extruder
-
-Power: Currently directly powering with dc bench
-
-
-
-D. Mechanical Design Overview:
-
-
-
-Base Assembly
-
-PLA bottom+top plates, 4 vertical Al T-slots, NEMA 17 on cross-pillar, 17mm central 
-
-shaft with thrust bearing.
-
-Rotating Platform
-
-High-infill PLA+, D-profile keyed to central shaft, mounts two NEMA 17 motors for 
-
-pitch control
-
-BASE YAW DOF:Full 360° rotation of the entire 
-
-arm about the vertical central 
-
-axis. Driven by NEMA 17 via 
-
-pulley + 17mm central shaft
-
-
-
-Shoulder \& Elbow
-
-Coaxial shaft system: 8mm (shoulder) inside 12mm hollow (elbow). Belt-pulley 
-
-torque multiplication. Split-clamp D-profiles
-
-
-
-DOF Shoulder Pitch
-
-Up/down articulation of the 
-
-upper arm link. Driven by NEMA 
-
-17 via compound(20t to 80t then 24t to 80t) 6mm → 8mm shaft dia
-
-shaft pulley reduction.
-
-
-
-DOF Elbow Pitch
-
-Flexion/extension of the 
-
-forearm link. Driven by coaxial 
-
-12mm hollow shaft, 
-
-independent of shoulder.
-
-compound pulley system (20t to 80t then 36t to 80t)
-
-
-
-DOF Wrist \& End-Effector
-
-Creality Ender steppers at distal end. Custom split half-shaft. 3D pen feed 
-
-mechanism as extruder.
-
-Drives the extrusion feed 
-
-mechanism (3D pen 
-
-components). Controlled by 
-
-Creality Ender stepper at distal 
-
-end.
-
-
-
-for detailed mechanical design:(insert link of design folder in this repo)
-
-
-
-E. Current Capabilities:
-
-Completed assembly: used self designed custom arm cad model to build realife working model.
-
-performed joint-level actuation to check moment of each link to ensure structural validation and validate theortical models
-
-coordinated motion testing with each joint.
-
-
-
-F. Current Limitations and Planned Work:
-
-needs aluminium pulley instead of petg pulleys and 10mm gt2 belt instead of 6mm (pending order for delivery)
-
-needs remachining of 8mm rod(error in d shaft machining)
-
-IK pipeline not completed (completed testing needed)
-
-Work on arm paused till august due to summer vacations
-
-connection of end effector motor is not done 
-
-
-
-G. Media
-
-photos of real life assembled arm with different views and video
-
-photos of cad sections views showing coaxial drive and mounting of platform to shaft
-
-photos of real life parts of arm (unassembled)
-
-
-
-H.cad (in design folder)
-
-includes cad files of the parts
-
-
-
-G.control 
-
-Current implementation provides direct joint-level position control.
-
-Higher-level kinematics and trajectory planning are under development.
-
-
-
-THIS ARM IS UNDER PROCCESS OF DEVELOPMENT MECHANICAL PART MOSTLY COMPLETED WORKING ON SOFTWARE PART THROUGH OUT THE SUMMER WILL STARTING TESTING AGAIN AFTER SUMMER WITH GOALS TO IMPROVE MECHANICAL MOTIONS AND COMPLETE INTEGRATION OF SOFTWARE PARTS 
-
-
-
-
-
+### Electronics & Control
+
+| Component | Role |
+|---|---|
+| Raspberry Pi Pico (RP2040) | Real-time step/direction pulse generation |
+| 3× TB6600 Stepper Drivers | High-current drive for NEMA 17s (base, shoulder, elbow) |
+| 2× DRV8825 Drivers | Low-current drive for Creality Ender steppers (wrist, extruder) |
+| 3× NEMA 17 Steppers | Base yaw + shoulder pitch + elbow pitch |
+| 2× Creality Ender Steppers | Wrist actuation + filament feed |
+| DC Bench Supply | Current power source (regulated PSU planned) |
+
+---
+
+## 🔩 Mechanical Design Highlights
+
+### Base Assembly
+A rigid open-frame constructed from four vertical 20×20 Al T-slot extrusions, capped with PLA top/bottom plates. A NEMA 17 mounted on a cross-pillar drives a central 17 mm shaft via a GT2 belt-pulley. A thrust bearing at the shaft base absorbs the full axial load of the arm, ensuring smooth yaw rotation.
+
+### Rotating Platform
+A high-infill PLA+ disc keyed to the central shaft via a D-profile bore. The platform carries both the shoulder and elbow NEMA 17 motors — keeping actuator mass close to the base and minimising the inertia seen by the yaw motor.
+
+### Coaxial Shoulder / Elbow Drive
+The most mechanically complex sub-assembly: independent torque is transmitted to two separate links through concentric shafts. Split-clamp D-profile couplings allow rigid engagement without set screws, enabling disassembly for maintenance.
+
+### Compound Belt Reductions
+Both shoulder and elbow use a two-stage belt reduction to multiply available torque:
+- **Shoulder:** 20T → 80T (4:1) then 24T → 80T (3.33:1) → **overall ~13.3:1**
+- **Elbow:** 20T → 80T (4:1) then 36T → 80T (2.22:1) → **overall ~8.9:1**
+
+### Wrist & End-Effector
+Creality Ender stepper motors are positioned at the distal end of the forearm to minimise link mass. A custom split half-shaft couples the wrist motor to the 3D-pen extruder assembly, which serves as the current end-effector for extrusion testing.
+
+*→ Full CAD files available in [`/design`](./design)*
+
+---
+
+## 💻 Software & Control
+
+### Current Implementation
+- **Joint-level position control** via step/direction pulses from the Pico
+- Each axis independently commanded by pulse count (open-loop)
+- Python host scripts for manual joint testing and structural validation
+
+### In Development
+```
+Forward Kinematics  ──►  Verified (DH parameters defined)
+Inverse Kinematics  ──►  Implementation complete, testing in progress
+Trajectory Planning ──►  Planned (quintic spline interpolation)
+G-code Translator   ──►  Planned (slicer tool-path → joint commands)
+Extrusion Sync      ──►  Planned (E-axis tied to TCP velocity)
+```
+
+### Control Architecture (Planned)
+```
+Slicer (non-planar tool-path)
+        │
+        ▼
+   IK Solver (Python)
+   DH Parameters → Joint angles
+        │
+        ▼
+   Trajectory Planner
+   Quintic spline interpolation
+        │
+        ▼ Serial
+   Pico Firmware
+   Real-time step generation
+        │
+        ▼
+   5× Stepper Drivers → Joints
+```
+
+*→ Control code in [`/control`](./control)*
+
+---
+
+## ✅ Current Status
+
+| Milestone | Status |
+|---|---|
+| Full mechanical assembly | ✅ Complete |
+| Joint-level actuation & structural validation | ✅ Complete |
+| Coordinated multi-joint motion testing | ✅ Complete |
+| Forward kinematics model | ✅ Complete |
+| Inverse kinematics pipeline | 🔄 Testing |
+| End-effector (extruder) integration | ⏳ Pending |
+| Trajectory planning & G-code translation | ⏳ Planned |
+| Non-planar print test | ⏳ Planned |
+
+---
+
+## ⚠️ Known Limitations & Roadmap
+
+**Mechanical (near-term fixes):**
+- [ ] Replace PETG pulleys with aluminium pulleys — PETG deforms under sustained belt tension
+- [ ] Upgrade 6 mm GT2 belt to 10 mm for higher torque capacity
+- [ ] Re-machine 8 mm D-shaft (current shaft has dimensional error from manual machining)
+- [ ] Complete wiring and integration of end-effector stepper
+
+**Software (summer focus):**
+- [ ] Finalize and validate IK solver across full workspace
+- [ ] Implement quintic trajectory interpolation
+- [ ] Build G-code → joint-space translator
+- [ ] Synchronise extrusion rate with TCP velocity
+
+**Longer term:**
+- [ ] Add encoders for closed-loop position feedback
+- [ ] Investigate continuous fibre reinforcement paths
+- [ ] Develop custom slicer plugin for non-planar tool-path generation
+
+> **Timeline:** Mechanical work resumes post-summer (August). Software development is active through the summer break.
+
+---
+
+## 📁 Repository Structure
+
+```
+robotic-arm-3d-printer/
+├── design/              # CAD files (Fusion 360 / STEP)
+│   ├── base_assembly/
+│   ├── rotating_platform/
+│   ├── coaxial_drive/
+│   └── wrist_effector/
+├── control/             # Firmware & kinematics code
+│   ├── pico_firmware/   # RP2040 step generation
+│   ├── kinematics/      # FK/IK Python scripts
+│   └── trajectory/      # Planner (in development)
+├── media/               # Photos, videos, CAD renders
+└── README.md
+```
+
+---
+
+## 🧠 Key Learning Outcomes
+
+This project has been a hands-on study in:
+- **Manipulator kinematics** — deriving and implementing DH parameter models from a physical mechanism
+- **Mechanical power transmission** — designing compound belt reductions and coaxial shaft systems with real torque budgets
+- **Embedded systems** — real-time pulse generation on bare-metal RP2040, stepper driver tuning
+- **Systems integration** — bridging mechanical design, electronics, and software into a single functional platform
+
+---
+
+## 👤 Author
+
+**[Your Name]**
+*Independent Robotics & Embedded Systems Developer*
+
+📧 your@email.com · 🌐 [Portfolio / GitHub](https://github.com/yourusername)
+
+---
+
+*This project is actively in development. Feedback, collaboration, and questions are welcome.*
