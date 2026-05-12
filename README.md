@@ -11,7 +11,7 @@
 
 ## 📸 The Machine
 
-![Assembled Robotic Arm](./media/arm_assembled.png)
+![Assembled Robotic Arm](https://github.com/idkjashan/Robotic-arm_3d-printer/blob/main/media/assembly.jpeg)
 *Fully assembled arm — rotating platform, dual shoulder actuators, coaxial forearm drive, and distal wrist/extruder assembly.*
 
 ---
@@ -232,11 +232,7 @@ This project has been a hands-on study in:
 
 ## 👤 Author
 
-**[Your Name]**
-*Independent Robotics & Embedded Systems Developer*
-
-📧 your@email.com · 🌐 [Portfolio / GitHub](https://github.com/yourusername)
-
+**[Jashan]**
 ---
 
 *This project is actively in development. Feedback, collaboration, and questions are welcome.*
