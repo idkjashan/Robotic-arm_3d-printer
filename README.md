@@ -10,7 +10,7 @@
 ---
 
 ## 📸 The Machine
-<img src="https://github.com/idkjashan/Robotic-arm_3d-printer/blob/main/media/assembly.jpeg" alt="Assembled Robotic Arm" style="width: 30%;">
+<img src="https://github.com/idkjashan/Robotic-arm_3d-printer/blob/main/media/assembly.jpeg" alt="Assembled Robotic Arm" style="width: 60%;">
 *Fully assembled arm — rotating platform, dual shoulder actuators, coaxial forearm drive, and distal wrist/extruder assembly.*
 
 ---
